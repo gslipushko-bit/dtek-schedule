@@ -233,6 +233,154 @@ async function run() {
   })
 
   await sendNotification(message)
+ await sendPowerAlerts(todaySchedule) 
+}
+async function sendPowerAlerts(schedule) {
+
+  if (!schedule?.length) return
+
+  const fs = await import("node:fs")
+
+  const path = await import("node:path")
+
+  const { LAST_MESSAGE_FILE } = await import("./constants.js")
+
+  const file = LAST_MESSAGE_FILE + ".alerts.json"
+
+  const now = new Date()
+
+  const day = now.toLocaleDateString("en-CA", {
+
+    timeZone: "Europe/Kyiv"
+
+  })
+
+  const time = now.toLocaleTimeString("en-GB", {
+
+    timeZone: "Europe/Kyiv",
+
+    hour: "2-digit",
+
+    minute: "2-digit"
+
+  })
+
+  const minutes = (value) => {
+
+    const [h, m] = value.split(":").map(Number)
+
+    return h * 60 + m
+
+  }
+
+  let saved = {}
+
+  if (fs.existsSync(file)) {
+
+    saved = JSON.parse(fs.readFileSync(file, "utf8"))
+
+  }
+
+  if (saved.day !== day) {
+
+    saved = { day, sent: [] }
+
+  }
+
+  async function alert(key, text) {
+
+    if (saved.sent.includes(key)) return
+
+    const response = await fetch(
+
+      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+
+      {
+
+        method: "POST",
+
+        headers: {
+
+          "Content-Type": "application/json"
+
+        },
+
+        body: JSON.stringify({
+
+          chat_id: TELEGRAM_CHAT_ID,
+
+          text,
+
+          disable_notification: checkIsNight()
+
+        })
+
+      }
+
+    )
+
+    const result = await response.json()
+
+    if (!result.ok) throw Error(result.description)
+
+    saved.sent.push(key)
+
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+
+    fs.writeFileSync(file, JSON.stringify(saved))
+
+  }
+
+  for (const period of schedule) {
+
+    if (period.power) continue
+
+    const start = minutes(period.begin)
+
+    const end = minutes(period.end)
+    const duration = end - start
+const durationText = `${Math.floor(duration / 60)} год ${duration % 60} хв`
+
+    const current = minutes(time)
+
+    if (start - current > 0 && start - current <= 15) {
+
+      await alert(
+
+        "warning-" + period.begin,
+
+        `⚠️ Увага! За графіком ДТЕК о ${period.begin} очікується відключення світла до ${period.end}.`
+
+      )
+
+    }
+
+    if (current >= start && current < start + 10 && current < end) {
+
+      await alert(
+
+        "off-" + period.begin,
+
+        `🪫 За графіком ДТЕК з ${period.begin} до ${period.end} передбачено відключення світла.`
+
+      )
+
+    }
+
+    if (current >= end && current < end + 10) {
+
+      await alert(
+
+        "on-" + period.end,
+
+         `🔋 За графіком ДТЕК о ${period.end} очікується відновлення електропостачання.\n⏳ Тривалість відключення за графіком: ${durationText}.`
+
+      )
+
+    }
+
+  }
+
 }
 
 run().catch((error) => {
