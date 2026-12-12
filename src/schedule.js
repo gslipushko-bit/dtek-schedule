@@ -361,7 +361,7 @@ const durationText = `${Math.floor(duration / 60)} год ${duration % 60} хв`
 
         "off-" + period.begin,
 
-        `🪫 За графіком ДТЕК з ${period.begin} до ${period.end} передбачено відключення світла.`
+        `🔴 ${period.begin} — Початок відключення за графіком ДТЕК.\n🔋 Очікуємо відновлення о ${period.end}.\n⏳ Планова тривалість: ${durationText}.`
 
       )
 
