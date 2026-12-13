@@ -367,6 +367,13 @@ const durationText = `${Math.floor(duration / 60)} год ${duration % 60} хв`
 
     }
 
+        if (end - current > 0 && end - current <= 15) {
+      await alert(
+        "soon-on-" + period.end,
+        `💡 Скоро буде світло!\n🔋 За графіком ДТЕК о ${period.end} очікується відновлення електропостачання.`
+      )
+    }
+
     if (current >= end && current < end + 10) {
 
       await alert(
