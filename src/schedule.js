@@ -349,13 +349,13 @@ const durationText = `${Math.floor(duration / 60)} год ${duration % 60} хв`
 
         "warning-" + period.begin,
 
-        `⚠️ Увага! За графіком ДТЕК о ${period.begin} очікується відключення світла до ${period.end}.`
+        `⚠️ Незабаром відключення світла за графіком ДТЕК!\n🕒 ${period.begin}–${period.end}\n⏳ Планова тривалість: ${durationText}.`
 
       )
 
     }
 
-    if (current >= start && current < start + 10 && current < end) {
+    if (false) {
 
       await alert(
 
@@ -374,7 +374,7 @@ const durationText = `${Math.floor(duration / 60)} год ${duration % 60} хв`
       )
     }
 
-    if (current >= end && current < end + 10) {
+    if (false) {
 
       await alert(
 
